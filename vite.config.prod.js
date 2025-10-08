@@ -1,6 +1,7 @@
 import {defineConfig,build} from 'vite'
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import commonjs from '@rollup/plugin-commonjs';
 
 const outDir = 'dist'
 
@@ -19,14 +20,19 @@ const moduleConfig= defineConfig({
             formats:["es"],
         },
         rollupOptions:{
-            external:(id)=>(id==='three'||id.includes('three/examples/jsm/')||id.includes('three/addons/')),
+            external:(id)=>(id==='three'||id.includes('three/examples/jsm/')||id.includes('three/addons/')||id==='canvas'),
             input:{
                 'mindar-image': './src/image-target/index.js',
                 'mindar-image-three': './src/image-target/three.js',
                 'mindar-face': './src/face-target/index.js',
-                'mindar-face-three': './src/face-target/three.js'
+                'mindar-face-three': './src/face-target/three.js',
+                'offline-compiler': './src/image-target/offline-compiler-entry.js'
             }
-        }
+        },
+        plugins:[commonjs()],
+         commonjsOptions: {
+            transformMixedEsModules: true,
+        },
     },
     resolve:{
         alias:{
@@ -70,7 +76,10 @@ const imageAframeConfig=defineConfig({
             input:{
                 'mindar-image-aframe': './src/image-target/aframe.js'
             }
-        }
+        },
+        commonjsOptions: {
+            transformMixedEsModules: true,
+        },
     }
 })
 
